@@ -3,11 +3,7 @@ torchvision
 timm
 safetensors
 numpy
-pandas
-scikit-learn
-matplotlib
 Pillow
 pydicom
 tqdm
-openpyxl
 openai-clip
