@@ -15,8 +15,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -34,8 +33,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -53,8 +51,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -72,8 +69,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -91,8 +87,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -110,8 +105,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -129,8 +123,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -148,8 +141,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "three_class",
@@ -167,8 +159,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -186,8 +177,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -205,8 +195,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -224,8 +213,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -243,8 +231,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -262,8 +249,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -281,8 +267,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -300,8 +285,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -319,8 +303,7 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   },
   {
     "task": "binary",
@@ -338,7 +321,6 @@
       "--lr-s2",
       "0.001"
     ],
-    "executed": false,
-    "identity": "planned real-training command; not a simulated execution log"
+    "executed": false
   }
 ]
