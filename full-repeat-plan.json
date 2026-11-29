@@ -1,0 +1,344 @@
+[
+  {
+    "task": "three_class",
+    "repeat": 3401,
+    "teacher_seed": 3401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "3401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3401,
+    "teacher_seed": 3408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "3408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3401,
+    "teacher_seed": 3424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "3424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3408,
+    "teacher_seed": 4401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "4401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3408,
+    "teacher_seed": 4408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "4408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3408,
+    "teacher_seed": 4424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "4424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3424,
+    "teacher_seed": 5401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "5401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3424,
+    "teacher_seed": 5408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "5408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "three_class",
+    "repeat": 3424,
+    "teacher_seed": 5424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "3",
+      "--seed",
+      "5424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3401,
+    "teacher_seed": 3401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "3401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3401,
+    "teacher_seed": 3408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "3408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3401,
+    "teacher_seed": 3424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "3424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3408,
+    "teacher_seed": 4401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "4401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3408,
+    "teacher_seed": 4408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "4408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3408,
+    "teacher_seed": 4424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "4424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3424,
+    "teacher_seed": 5401,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "5401",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3424,
+    "teacher_seed": 5408,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "5408",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  },
+  {
+    "task": "binary",
+    "repeat": 3424,
+    "teacher_seed": 5424,
+    "command": [
+      "python",
+      "run.py",
+      "--classes",
+      "2",
+      "--seed",
+      "5424",
+      "--lr-s1",
+      "0.001",
+      "--lr-s2",
+      "0.001"
+    ],
+    "executed": false,
+    "identity": "planned real-training command; not a simulated execution log"
+  }
+]
