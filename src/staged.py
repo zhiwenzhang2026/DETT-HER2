@@ -1,4 +1,3 @@
-"""Sequential AUDH and EUTT auxiliary training, aligned with Methods Stages 1–4."""
 from pathlib import Path
 import json
 import torch
@@ -80,7 +79,7 @@ class Trainer:
                 logits, variance = head(features, return_uncertainty=True)
                 domain_loss.append(precision_supervision(logits, variance, labels))
             losses.append(sum(domain_loss))
-        # Domain means are added separately, regardless of source/target batch sizes.
+
         return self._optimise(sum(losses), ['vit_head', 'cnn_head'])
 
     def _alignment_loss(self, images):
@@ -95,7 +94,7 @@ class Trainer:
         unlabeled = self._images(self._next('target_unlabeled'))
         labeled_count = len(self.loaders['target_labeled'].dataset)
         unlabeled_count = len(self.loaders['target_unlabeled'].dataset)
-        # Frozen heads remain differentiable with respect to their CNN inputs.
+
         target_loss = (labeled_count * self._alignment_loss(labeled)
                        + unlabeled_count * self._alignment_loss(unlabeled))
         target_loss = target_loss / (labeled_count + unlabeled_count)
@@ -207,7 +206,7 @@ class Trainer:
                                 map_location=self.device, weights_only=True)
         for name, module in self.modules.items():
             module.load_state_dict(checkpoint[name])
-        # Legacy exports all come from the same selected checkpoint.
+
         for name, module in [('G1', self.vit_encoder), ('G2', self.cnn_encoder),
                              ('F1', self.vit_head), ('F2', self.cnn_head)]:
             torch.save(module.state_dict(), Path(self.config.checkpoint_dir) / (name + '_best.pth'))

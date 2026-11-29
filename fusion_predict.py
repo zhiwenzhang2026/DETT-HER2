@@ -1,4 +1,3 @@
-"""Single-student raw-score inference after completed fusion training."""
 import argparse
 import csv
 import json
@@ -10,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description='Single-student raw-score inference after completed fusion training.')
     p.add_argument('--classes', type=int, choices=(2, 3), required=True)
     p.add_argument('--checkpoint-dir', type=Path, required=True)
     p.add_argument('--data-root', type=Path, required=True)

@@ -1,4 +1,3 @@
-"""Validate split identity before training, without importing the model runtime."""
 from pathlib import Path
 
 def read_ids(config, field, labeled, label_map=None):

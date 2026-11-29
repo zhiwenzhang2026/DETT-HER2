@@ -1,8 +1,3 @@
-"""Class-aware consensus distillation. No model-backbone or image imports.
-
-The three frozen CE teachers are trained before this stage. Their training-case
-probabilities are aggregated; no held-out prediction file is accepted as input.
-"""
 from pathlib import Path
 import hashlib
 import json
@@ -26,7 +21,7 @@ def identity(path, root):
 
 
 def class_weights(labels, classes):
-    """w_c=n_c^(-1/2)/(sum_c n_c*n_c^(-1/2)/N), from train only."""
+
     labels = torch.as_tensor(labels, dtype=torch.long)
     if classes not in (2, 3) or labels.ndim != 1 or not labels.numel():
         raise ValueError('Expected nonempty 1-D training labels and 2/3 classes')
@@ -40,7 +35,7 @@ def class_weights(labels, classes):
 
 
 def median_consensus(probabilities):
-    """Coordinate median across exactly three teachers, then class normalization."""
+
     if probabilities.ndim != 3 or probabilities.shape[0] != 3:
         raise ValueError('Expected three teacher probability matrices')
     q = probabilities.detach()
@@ -98,7 +93,7 @@ def split_hashes(config):
 
 
 def read_teacher_provenance(directories, classes, expected_split_hashes):
-    """Fail closed on incompatible task, split, checkpoint, or recursive teachers."""
+
     directories = [Path(p).resolve() for p in directories]
     if classes not in (2, 3) or len(directories) != 3 or len(set(directories)) != 3:
         raise ValueError('Require exactly three different checkpoint directories for 2/3-class task')
@@ -126,7 +121,7 @@ def read_teacher_provenance(directories, classes, expected_split_hashes):
 
 def validate_training_cache(paths, labels, targets, train_members, forbidden_members, root, classes,
                             expected_labels=None):
-    """Identity gate before a generated cache can enter optimization."""
+
     ids = [identity(p, root) for p in paths]
     if len(ids) != len(set(ids)) or set(ids) != set(train_members):
         raise ValueError('Cache must contain each HER2 training case exactly once')

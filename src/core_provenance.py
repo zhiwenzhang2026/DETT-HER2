@@ -1,4 +1,3 @@
-"""Record actual completed core runs for later consensus distillation."""
 from pathlib import Path
 import json
 from fusion import sha256, split_hashes

@@ -1,8 +1,3 @@
-"""Train the final HER2 head from three frozen original DETT teachers.
-
---help has no heavyweight runtime imports. No test images or output CSV enter
-training; held-out lists are read only for split-overlap/provenance checks.
-"""
 from pathlib import Path
 import argparse
 import json
@@ -14,7 +9,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 
 def parser():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser(description='Train the final HER2 head from three frozen original DETT teachers.\n\n--help has no heavyweight runtime imports. No test images or output CSV enter\ntraining; held-out lists are read only for split-overlap/provenance checks.')
     p.add_argument('--classes', type=int, choices=(2, 3), required=True)
     p.add_argument('--teachers', nargs=3, type=Path, required=True, metavar='CHECKPOINT_DIR')
     p.add_argument('--student-encoder-index', type=int, choices=(0, 1, 2), required=True,
@@ -30,8 +25,8 @@ def parser():
 
 
 def build_pair(classes, device):
-    # Match the deployed v4 graph without allocating an unused CNN branch or
-    # downloading ImageNet parameters; complete checkpoint states are required.
+
+
     from model.basenet_2D import _load_vit_model, Predictor_deep
     encoder = _load_vit_model(224, False, None).to(device)
     head = Predictor_deep(num_class=classes, inc=1000).to(device)
@@ -71,8 +66,8 @@ def run(args):
         head.load_state_dict(torch.load(directory / 'F3_best.pth', map_location=device, weights_only=True), strict=True)
     bank = FrozenTeacherBank([p[0] for p in pairs], [p[1] for p in pairs], args.student_encoder_index)
     student_encoder = bank.encoders[args.student_encoder_index]
-    # Reset the head/shuffle RNG after teacher graph construction so all control
-    # modes use the same student initialization for a given student seed.
+
+
     set_seed(args.seed)
     from model.basenet_2D import Predictor_deep
     student_head = Predictor_deep(num_class=args.classes, inc=1000).to(device)
@@ -103,8 +98,8 @@ def run(args):
     torch.save(dict(features=features, labels=labels, targets=targets, train_ids=ids,
                     split_sha256=split_sha, teacher_records=provenance), cache_path)
     precompute_seconds = time.perf_counter() - start
-    # Only the selected frozen encoder is retained; the three-teacher bank is
-    # unnecessary after train-only target/feature precomputation.
+
+
     del bank, pairs, encoder, head
     train_cache = DataLoader(TensorDataset(features, labels, targets), batch_size=cfg.batch_size,
                             shuffle=True, generator=torch.Generator().manual_seed(args.seed))
