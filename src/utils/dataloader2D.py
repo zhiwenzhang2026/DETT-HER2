@@ -29,7 +29,7 @@ class Dataset_2D(Dataset):
         if not os.path.exists(data_list_path):
             raise FileNotFoundError(f'❌ Data list file not found: {data_list_path}')
         samples = []
-        with open(data_list_path, 'r') as f:
+        with open(data_list_path, 'r', encoding='utf-8-sig') as f:
             lines = f.readlines()
         for line in lines:
             line = line.strip()

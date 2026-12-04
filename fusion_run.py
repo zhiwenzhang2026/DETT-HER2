@@ -1,3 +1,8 @@
+"""Train the final HER2 head from three frozen original DETT teachers.
+
+--help has no heavyweight runtime imports. No test images or output CSV enter
+training; held-out lists are read only for split-overlap/provenance checks.
+"""
 from pathlib import Path
 import argparse
 import json
@@ -6,31 +11,37 @@ import time
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / 'src'))
+SPLIT_OPTIONS = {
+    'source_list': 'source_train_dir', 'target_labeled_list': 'target_train_labeled_dir',
+    'target_unlabeled_list': 'target_train_unlabeled_dir', 'aux_val_list': 'target_val_dir',
+    'her2_train_list': 'her2_train_dir', 'her2_val_list': 'her2_val_dir',
+    'her2_test_list': 'her2_test_dir',
+}
 
 
 def parser():
-    p = argparse.ArgumentParser(description='Train the final HER2 head from three frozen original DETT teachers.\n\n--help has no heavyweight runtime imports. No test images or output CSV enter\ntraining; held-out lists are read only for split-overlap/provenance checks.')
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--classes', type=int, choices=(2, 3), required=True)
     p.add_argument('--teachers', nargs=3, type=Path, required=True, metavar='CHECKPOINT_DIR')
     p.add_argument('--student-encoder-index', type=int, choices=(0, 1, 2), required=True,
                    help='Fix before test evaluation; default experiment uses index 0 (seed 3401).')
-    p.add_argument('--mode', choices=('ce', 'weighted_ce', 'kd', 'full'), default='full')
     p.add_argument('--seed', type=int, default=3401, help='Student-head initialization and shuffle seed, distinct identity from teacher seed')
     p.add_argument('--kd-weight', type=float, default=0.5)
     p.add_argument('--steps', type=int, default=1000)
+    p.add_argument('--lr-s2', type=float, default=None, help='Default: inherit HER2 learning rate from the teacher protocol.')
     p.add_argument('--data-root', type=Path, default=ROOT)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--device', default=None)
+    for option in SPLIT_OPTIONS:
+        p.add_argument('--' + option.replace('_', '-'), type=Path, default=None)
     return p
 
 
 def build_pair(classes, device):
-
-
-    from model.basenet_2D import _load_vit_model, Predictor_deep
-    encoder = _load_vit_model(224, False, None).to(device)
-    head = Predictor_deep(num_class=classes, inc=1000).to(device)
-    return encoder, head
+    # Match the selected deployed graph without allocating the other branch or
+    # downloading ImageNet parameters; complete checkpoint states are required.
+    from fusion import build_transfer_pair
+    return build_transfer_pair(classes, device)
 
 
 def run(args):
@@ -49,9 +60,14 @@ def run(args):
 
     args.output.mkdir(parents=True, exist_ok=True)
     checkpoints = args.output / 'checkpoints'
-    cfg = Config(class_num_2=args.classes, seed=args.seed, data_root=str(args.data_root.resolve()),
-                 adapt_iters=args.steps, checkpoint_dir=str(checkpoints),
-                 output_dir=str(args.output / 'logs'))
+    options = dict(class_num_2=args.classes, seed=args.seed, data_root=str(args.data_root.resolve()),
+                   adapt_iters=args.steps, checkpoint_dir=str(checkpoints),
+                   output_dir=str(args.output / 'logs'))
+    for option, field in SPLIT_OPTIONS.items():
+        value = getattr(args, option)
+        if value is not None:
+            options[field] = str(value)
+    cfg = Config(**options)
     if args.device:
         cfg.device = args.device
     device = torch.device(cfg.device)
@@ -59,6 +75,17 @@ def run(args):
     split_counts = validate_split_lists(cfg)
     split_sha = split_hashes(cfg)
     provenance = read_teacher_provenance(args.teachers, args.classes, split_sha)
+    teacher_protocol = provenance[0]['provenance']['training_protocol']
+    # Preserve the auxiliary experiment identity in the student record. The
+    # final-head budget may be set independently through --steps.
+    for field, value in teacher_protocol.items():
+        if field != 'adapt_iters':
+            setattr(cfg, field, value)
+    if args.lr_s2 is not None:
+        import math
+        if not math.isfinite(args.lr_s2) or args.lr_s2 <= 0:
+            raise ValueError('HER2-head learning rate must be finite and positive')
+        cfg.lr_s2 = args.lr_s2
     pairs = [build_pair(args.classes, device) for _ in range(3)]
     for (encoder, head), rec in zip(pairs, provenance):
         directory = Path(rec['directory'])
@@ -66,8 +93,7 @@ def run(args):
         head.load_state_dict(torch.load(directory / 'F3_best.pth', map_location=device, weights_only=True), strict=True)
     bank = FrozenTeacherBank([p[0] for p in pairs], [p[1] for p in pairs], args.student_encoder_index)
     student_encoder = bank.encoders[args.student_encoder_index]
-
-
+    # Keep the student initialization independent of teacher graph construction.
     set_seed(args.seed)
     from model.basenet_2D import Predictor_deep
     student_head = Predictor_deep(num_class=args.classes, inc=1000).to(device)
@@ -98,8 +124,8 @@ def run(args):
     torch.save(dict(features=features, labels=labels, targets=targets, train_ids=ids,
                     split_sha256=split_sha, teacher_records=provenance), cache_path)
     precompute_seconds = time.perf_counter() - start
-
-
+    # Only the selected frozen encoder is retained; the three-teacher bank is
+    # unnecessary after train-only target/feature precomputation.
     del bank, pairs, encoder, head
     train_cache = DataLoader(TensorDataset(features, labels, targets), batch_size=cfg.batch_size,
                             shuffle=True, generator=torch.Generator().manual_seed(args.seed))
@@ -117,7 +143,7 @@ def run(args):
             feature, label, q = next(stream)
         student_head.train()
         logits = student_head(feature.to(device))
-        loss, terms = fusion_loss(logits, label.to(device), q.to(device), weights, args.mode, args.kd_weight)
+        loss, terms = fusion_loss(logits, label.to(device), q.to(device), weights, args.kd_weight)
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         optimizer.step()
@@ -140,7 +166,10 @@ def run(args):
         torch.cuda.synchronize(device)
     student_seconds = time.perf_counter() - start
     record = dict(format='DETT-class-aware-consensus-v1', classes=args.classes,
-                  student_seed=args.seed, mode=args.mode, kd_weight=args.kd_weight,
+                  student_seed=args.seed, mode='full', kd_weight=args.kd_weight,
+                  auxiliary_variant=cfg.auxiliary_variant, transfer_branch=cfg.transfer_branch,
+                  lr_vit=cfg.lr_vit, lr_cnn=cfg.lr_cnn, reliable_threshold=cfg.reliable_threshold,
+                  teacher_training_protocol=teacher_protocol,
                   student_encoder_index=args.student_encoder_index, teacher_records=provenance,
                   student_encoder_frozen=True, train_updates=args.steps,
                   train_counts=torch.bincount(labels, minlength=args.classes).tolist(),

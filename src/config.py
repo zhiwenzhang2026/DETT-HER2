@@ -1,6 +1,8 @@
 import os
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, field
 import torch
+
 
 @dataclass
 class Config:
@@ -11,6 +13,8 @@ class Config:
     class_num_1: int = 2
     class_num_2: int = 3
     pretrained: bool = True
+    auxiliary_variant: str = field(default='full', init=False)
+    transfer_branch: str = field(default='vit', init=False)
     num_workers: int = 0
     pretrain_steps: int = 100
     precision_steps: int = 100
@@ -24,6 +28,8 @@ class Config:
     val_all: bool = True
     lr_s1: float = 0.001
     lr_s2: float = 0.001
+    lr_vit: float | None = None
+    lr_cnn: float | None = None
     momentum: float = 0.9
     weight_decay: float = 1e-05
     nesterov: bool = True
@@ -42,6 +48,17 @@ class Config:
     pretrained_dir: str = './pretrained_models'
 
     def __post_init__(self):
+        if (self.model_G1_name, self.model_G2_name, self.image_size) != ('vit', 'resnet34', 224):
+            raise ValueError('DETT uses ViT-B/16 and ResNet-34 with 224-pixel inputs')
+        self.lr_vit = self.lr_s1 if self.lr_vit is None else self.lr_vit
+        self.lr_cnn = self.lr_s1 if self.lr_cnn is None else self.lr_cnn
+        if any(not math.isfinite(rate) or rate <= 0
+               for rate in (self.lr_s1, self.lr_s2, self.lr_vit, self.lr_cnn)):
+            raise ValueError('Learning rates must be finite and positive')
+        if any(value < 1 for value in (self.pretrain_steps, self.precision_steps,
+                                      self.alignment_steps, self.adapt_iters_binary,
+                                      self.adapt_iters, self.batch_size, self.val_interval)):
+            raise ValueError('Stage budgets, batch size and validation interval must be positive')
         if self.class_num_2 not in (2, 3):
             raise ValueError('HER2 class count must be 2 or 3')
         if self.mc_samples < 2 or not 0 <= self.reliable_threshold <= 1:

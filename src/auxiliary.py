@@ -1,3 +1,4 @@
+"""Auxiliary objectives and stochastic prediction used by AUDH and EUTT."""
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -6,7 +7,7 @@ import torch.nn.functional as F
 def precision_log_probabilities(logits, log_variance):
     if logits.shape != log_variance.shape:
         raise ValueError('Aleatoric reliability must have one output per class')
-
+    # Normalized p*q, where p=softmax(logits) and q=exp(-log_variance).
     return F.log_softmax(logits - log_variance.clamp(-10, 10), dim=1)
 
 
@@ -25,7 +26,7 @@ def module_modes(*networks):
 
 
 def restore_modes(modes):
-
+    # Assigning the flag directly preserves mixed parent/child modes exactly.
     for module, training in modes.items():
         module.training = training
 
@@ -56,7 +57,7 @@ def estimate_epistemic_uncertainty(encoder, head, images, n_samples=5):
 
 def mutual_losses(vit_logits, cnn_logits, vit_teacher, cnn_teacher,
                   vit_dispersion, cnn_dispersion, threshold):
-
+    """The teacher's stable set selects the opposite native student branch."""
     cnn_stable = cnn_dispersion < threshold
     vit_stable = vit_dispersion < threshold
     cnn_to_vit = vit_logits.sum() * 0

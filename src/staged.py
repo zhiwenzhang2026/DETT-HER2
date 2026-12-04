@@ -1,3 +1,4 @@
+"""Sequential AUDH and EUTT auxiliary training, aligned with Methods Stages 1–4."""
 from pathlib import Path
 import json
 import torch
@@ -79,7 +80,7 @@ class Trainer:
                 logits, variance = head(features, return_uncertainty=True)
                 domain_loss.append(precision_supervision(logits, variance, labels))
             losses.append(sum(domain_loss))
-
+        # Domain means are added separately, regardless of source/target batch sizes.
         return self._optimise(sum(losses), ['vit_head', 'cnn_head'])
 
     def _alignment_loss(self, images):
@@ -94,7 +95,7 @@ class Trainer:
         unlabeled = self._images(self._next('target_unlabeled'))
         labeled_count = len(self.loaders['target_labeled'].dataset)
         unlabeled_count = len(self.loaders['target_unlabeled'].dataset)
-
+        # Frozen heads remain differentiable with respect to their CNN inputs.
         target_loss = (labeled_count * self._alignment_loss(labeled)
                        + unlabeled_count * self._alignment_loss(unlabeled))
         target_loss = target_loss / (labeled_count + unlabeled_count)
@@ -153,11 +154,16 @@ class Trainer:
             self.vit_encoder, self.cnn_encoder, self.vit_head, self.cnn_head,
             self.loaders['validation'],
         )
-        if vit_acc > self.best_vit_acc:
+        transfer_acc = vit_acc
+        if transfer_acc > self.best_transfer_acc:
+            self.best_transfer_acc = transfer_acc
             self.best_vit_acc = vit_acc
             self.best_cnn_acc = cnn_acc
             state = {name: module.state_dict() for name, module in self.modules.items()}
-            state.update(step=step, vit_accuracy=vit_acc, cnn_accuracy=cnn_acc)
+            state.update(step=step, vit_accuracy=vit_acc, cnn_accuracy=cnn_acc,
+                         transfer_branch=self.config.transfer_branch,
+                         auxiliary_variant=self.config.auxiliary_variant,
+                         transfer_accuracy=transfer_acc)
             path = Path(self.config.checkpoint_dir) / 'auxiliary_best.pt'
             temporary = path.with_suffix('.tmp')
             try:
@@ -166,14 +172,14 @@ class Trainer:
             finally:
                 temporary.unlink(missing_ok=True)
 
-    def _run_stage(self, stage, steps, trainable, update):
+    def _run_stage(self, stage, steps, trainable, update, select_checkpoint=False):
         if steps < 1:
             raise ValueError(f'{stage} must have at least one update')
         self._configure(trainable)
         losses = []
         for step in tqdm(range(steps), desc=stage):
             losses.append(update())
-            if stage == 'mutual' and ((step + 1) % self.config.val_interval == 0 or step + 1 == steps):
+            if select_checkpoint and ((step + 1) % self.config.val_interval == 0 or step + 1 == steps):
                 self._select_checkpoint(step + 1)
         self.stage_history.append(dict(stage=stage, updates=steps, mean_loss=sum(losses) / steps))
 
@@ -191,27 +197,35 @@ class Trainer:
         self.modules = dict(vit_encoder=self.vit_encoder, cnn_encoder=self.cnn_encoder,
                             vit_head=self.vit_head, cnn_head=self.cnn_head)
         self.optimizers = {name: torch.optim.SGD(
-            module.parameters(), lr=self.config.lr_s1, momentum=self.config.momentum,
+            module.parameters(),
+            lr=self.config.lr_vit if name.startswith('vit_') else self.config.lr_cnn,
+            momentum=self.config.momentum,
             weight_decay=self.config.weight_decay, nesterov=self.config.nesterov,
         ) for name, module in self.modules.items()}
         self.best_vit_acc = float('-inf')
+        self.best_transfer_acc = float('-inf')
         all_names = list(self.modules)
-        self._run_stage('pretrain', self.config.pretrain_steps, all_names, self._pretrain_step)
-        self._run_stage('precision', self.config.precision_steps,
-                        ['vit_head', 'cnn_head'], self._precision_step)
-        self._run_stage('alignment', self.config.alignment_steps,
-                        ['cnn_encoder'], self._alignment_step)
-        self._run_stage('mutual', self.config.adapt_iters_binary, all_names, self._mutual_step)
+        stages = [
+            ('pretrain', self.config.pretrain_steps, all_names, self._pretrain_step),
+            ('precision', self.config.precision_steps, ['vit_head', 'cnn_head'], self._precision_step),
+            ('alignment', self.config.alignment_steps, ['cnn_encoder'], self._alignment_step),
+            ('mutual', self.config.adapt_iters_binary, all_names, self._mutual_step),
+        ]
+        for index, stage in enumerate(stages):
+            self._run_stage(*stage, select_checkpoint=index == len(stages) - 1)
         checkpoint = torch.load(Path(self.config.checkpoint_dir) / 'auxiliary_best.pt',
                                 map_location=self.device, weights_only=True)
         for name, module in self.modules.items():
             module.load_state_dict(checkpoint[name])
-
+        # Legacy exports all come from the same selected checkpoint.
         for name, module in [('G1', self.vit_encoder), ('G2', self.cnn_encoder),
                              ('F1', self.vit_head), ('F2', self.cnn_head)]:
             torch.save(module.state_dict(), Path(self.config.checkpoint_dir) / (name + '_best.pth'))
         (Path(self.config.output_dir) / 'auxiliary_stages.json').write_text(
             json.dumps(dict(stages=self.stage_history, selected_step=checkpoint['step'],
-                            validation_score=checkpoint['vit_accuracy']), indent=2), encoding='utf-8'
+                            selected_stage=stages[-1][0],
+                            auxiliary_variant=self.config.auxiliary_variant,
+                            transfer_branch=self.config.transfer_branch,
+                            validation_score=checkpoint['transfer_accuracy']), indent=2), encoding='utf-8'
         )
         return self.vit_encoder, self.cnn_encoder, self.vit_head, self.cnn_head, her2_head

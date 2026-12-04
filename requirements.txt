@@ -1,9 +1,11 @@
 torch
 torchvision
 timm
-safetensors
 numpy
+pandas
+scikit-learn
+matplotlib
 Pillow
 pydicom
 tqdm
-openai-clip
+openpyxl

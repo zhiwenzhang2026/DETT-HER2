@@ -1,3 +1,4 @@
+"""Single-encoder raw-score inference from CE or refined checkpoints."""
 import argparse
 import csv
 import json
@@ -9,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 
 
 def parser():
-    p = argparse.ArgumentParser(description='Single-student raw-score inference after completed fusion training.')
+    p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--classes', type=int, choices=(2, 3), required=True)
     p.add_argument('--checkpoint-dir', type=Path, required=True)
     p.add_argument('--data-root', type=Path, required=True)
@@ -26,12 +27,18 @@ def run(args):
     from fusion import sha256
     from fusion_run import build_pair
     from utils.dataloader2D import build_dataloader
-    provenance = json.loads((args.checkpoint_dir / 'fusion-provenance.json').read_text(encoding='utf-8'))
+    metadata = args.checkpoint_dir / 'fusion-provenance.json'
+    if not metadata.exists():
+        metadata = args.checkpoint_dir / 'teacher-provenance.json'
+    provenance = json.loads(metadata.read_text(encoding='utf-8'))
     if provenance['classes'] != args.classes:
         raise ValueError('Inference task differs from trained student task')
     for name in ('G_her2_best.pth', 'F3_best.pth'):
         if sha256(args.checkpoint_dir / name) != provenance['checkpoint_sha256'][name]:
             raise ValueError('Student checkpoint hash mismatch')
+    branch = provenance.get('transfer_branch')
+    if branch != 'vit' or provenance.get('auxiliary_variant') != 'full':
+        raise ValueError('Checkpoint must use the complete DETT pipeline and ViT encoder')
     encoder, head = build_pair(args.classes, args.device)
     for model, name in ((encoder, 'G_her2_best.pth'), (head, 'F3_best.pth')):
         model.load_state_dict(torch.load(args.checkpoint_dir / name, map_location=args.device, weights_only=True))
